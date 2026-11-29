@@ -3,6 +3,7 @@
 <button type="button" data-menu="publishers" aria-pressed="false">เลขดังรายสำนัก</button>
 <button type="button" data-menu="lines" aria-pressed="false">สายเลขจากผลล่าสุด</button>
 <button type="button" data-menu="formula" aria-pressed="false">สูตรที่สร้างเอง</button>
+<button type="button" data-menu="catalog" aria-pressed="false">สูตรรวม 60+</button>
 <a href="/studio">ทำใบแนว</a>
 </nav>
 <section id="homeView" hidden><div class="intro"><span class="eyebrow">PROJECT 1 · แดชบอร์ดส่วนตัว</span><h1>ภาพรวมรายหวย</h1><p>ดูผลล่าสุดและผลตรวจเลขดังแยกตามรายการหวย</p></div>
@@ -45,6 +46,7 @@
 <div id="fResult"></div>
 <p class="note">สูตรที่สร้างเองยังไม่ผ่านการตรวจสอบจากผลจริง เป็นเพียงการแปลงตัวเลขจากงวดก่อนหน้าและวันที่ ไม่ทำนายผลในอนาคต ฐานสุ่มคือโอกาสทฤษฎีของจำนวนเลขในสูตรเทียบกับเลขทั้งหมด 100 หรือ 1000 หลัก</p>
 </div></section>
+<section id="catalogView" hidden><div class="intro"><h1>สูตรรวม 60+</h1><p>สูตรที่เตรียมไว้ล่วงหน้า ใช้ผลย้อนหลังของงวดก่อนหน้าเท่านั้น ไม่อ้างผลงวดที่ตรวจ</p></div><div class="panel"><div class="filters"><label>ชนิดผล <select id="catKind"><option value="all">ทั้งหมด</option><option value="bottom2">2 ตัวล่าง</option><option value="top3">3 ตัวบน</option></select></label><label>รายการหวย <select id="catLottery"></select></label><label>ตรวจย้อนหลัง <select id="catLimit"><option value="10">10 งวด</option><option value="20">20 งวด</option><option value="30">30 งวด</option></select></label></div><p id="catStatus" aria-live="polite"></p><div id="catList" class="cat-list"></div><p class="note">สูตรเหล่านี้เป็นการแปลงตัวเลขจากงวดก่อนหน้าและวันที่ ไม่ทำนายผลในอนาคต ฐานสุ่มคือโอกาสทฤษฎีของจำนวนเลขในสูตรเทียบกับเลขทั้งหมด 100 หรือ 1000 หลัก</p></div></section>
 <section id="publishersView" hidden><div class="intro"><h1>เลขดังรายสำนัก</h1><p>เทียบเลขจากแต่ละสำนักกับผลจริงในหวยและวันงวดเดียวกัน</p></div><div class="panel">
 <div class="filters"><label>รายการหวย <select id="publisherLottery"></select></label><label>วันงวด <input type="date" id="publisherDate"></label></div>
 <p id="publisherResult"></p><p id="publisherSummary" aria-live="polite"></p><p id="publisherOverlap"></p>

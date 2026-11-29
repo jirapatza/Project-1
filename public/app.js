@@ -4,6 +4,8 @@ import { createFormulaPoster, formulaPosterTemplates } from './formula-poster.js
 import { describeHistoryAvailability, describeHistoryFreshness } from './history-availability.js';
 import { backtestLine, buildLine, lineOptions } from './number-lines.js';
 import { createFormulaPanel } from './formula-builder.js';
+import { formulaCatalog, catalogByKind, catalogStats } from './formula-catalog.js';
+import { backtestFormulaTree, summarizeBacktest } from './formula-engine.js';
 const $=id=>document.getElementById(id);
 const state={catalog:[],history:[],active:null,historySource:null,historyFetchedAt:null};
 function indexHistory() {
@@ -151,8 +153,12 @@ async function load() {
 }
 for (const id of ['formulaChoice', 'formulaDate', 'formulaLimit']) $(id).addEventListener('change', showIndependentFormula);
 const menus = [...document.querySelectorAll('[data-menu]')];
-const views = {calculate: 'calculateView', publishers: 'publishersView', lines: 'linesView', formula: 'formulaView'};
+const views = {calculate: 'calculateView', publishers: 'publishersView', lines: 'linesView', formula: 'formulaView', catalog: 'catalogView'};
 let formulaPanel = null;
+let publishers = [];
+let archivedResults = [];
+let publisherReady = false;
+const names = new Map();
 function formulaHistory(id) {
   return (state.byLottery?.get(id) ?? []).map(row => ({
     date: dateKey(row),
@@ -169,15 +175,38 @@ function openFormulaView() {
   }
   formulaPanel.render();
 }
-const names = new Map();
-let publishers = [];
-let archivedResults = [];
-let publisherReady = false;
+
+function renderCatalog() {
+  const kind = $('catKind').value;
+  const lottery = $('catLottery').value;
+  const limit = Number($('catLimit').value);
+  const draws = formulaHistory(lottery);
+  const list = catalogByKind(kind);
+  const cards = list.map(f => {
+    const backtest = backtestFormulaTree(f, draws, limit);
+    const summary = summarizeBacktest(backtest);
+    const card = document.createElement('article');
+    card.className = 'cat-card';
+    card.innerHTML = `
+      <strong>${f.name}</strong>
+      <small class="note">${f.kind === 'top3' ? '3 ตัวบน' : '2 ตัวล่าง'} · ${f.base} · ${f.steps.length} ขั้น</small>
+      <p class="note">${f.description}${f.note ? ' · ' + f.note : ''}</p>
+      <p class="cat-summary">${summary.trials
+        ? `ตรวจ ${summary.trials} งวด · ตรง ${summary.hits} · ใกล้เคียง ${summary.near} · อัตราตรง ${(summary.rate * 100).toFixed(1)}% · ฐานสุ่ม ${(summary.expectedRate * 100).toFixed(1)}%`
+        : 'ไม่มีงวดที่ตรวจได้'
+      }</p>`;
+    return card;
+  });
+  $('catList').replaceChildren(...cards);
+  const total = list.length;
+  const hasDraws = draws.length > 0;
+  $('catStatus').textContent = `${total} สูตร (${catalogStats.bottom2} · ${catalogStats.top3}) · ${hasDraws ? 'มีข้อมูล ' + draws.length + ' งวด' : 'ยังไม่มีข้อมูล'} สำหรับ ${names.get(lottery) ?? lottery}`;
+}
 
 function setupCatalog() {
   $('homeCount').textContent = state.catalog.length;
   for (const lottery of state.catalog) names.set(lottery.id, lottery.name);
-  for (const id of ['calculateLottery', 'publisherLottery', 'lineLottery']) {
+  for (const id of ['calculateLottery', 'publisherLottery', 'lineLottery', 'catLottery']) {
     const current = $(id).value;
     $(id).replaceChildren(...state.catalog.map(item => new Option(item.name, item.id)));
     $(id).value = names.has(current) ? current : 'lao_patthana';
@@ -205,6 +234,7 @@ function setupCatalog() {
   renderPublishers();
   if (!$('calculateView').hidden) { showCalculation(); showIndependentFormula(); }
   if (!$('formulaView').hidden && formulaPanel) formulaPanel.render();
+  if (!$('catalogView').hidden) renderCatalog();
 }
 
 function resultFor(id, date) {
@@ -553,6 +583,7 @@ for (const button of menus) button.onclick = () => {
   if (menu === 'publishers') renderPublishers();
   if (menu === 'lines') renderLines();
   if (menu === 'formula') openFormulaView();
+  if (menu === 'catalog') renderCatalog();
   fetch('/api/usage', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({menu})}).catch(() => {});
 };
 $('calculateLottery').onchange = () => { showCalculation(); showIndependentFormula(); };

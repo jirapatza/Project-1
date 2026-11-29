@@ -55,6 +55,7 @@ const files = new Map(Object.entries({
   '/formula-engine.js': 'formula-engine.js',
   '/formula-manager.js': 'formula-manager.js',
   '/formula-builder.js': 'formula-builder.js',
+  '/formula-catalog.js': 'formula-catalog.js',
   '/studio': 'studio.html',
   '/studio.css': 'studio.css',
   '/studio.js': 'studio.js',
